@@ -1,0 +1,25 @@
+ Downloading crates ...
+  Downloaded uuid v1.8.0
+  Downloaded windows-targets v0.52.6
+  Downloaded tempfile v3.10.0
+  Downloaded windows_x86_64_gnu v0.52.6
+  Downloaded windows-sys v0.52.0
+   Compiling windows_x86_64_gnu v0.52.6
+   Compiling zerofrom v0.1.6
+   Compiling libsqlite3-sys v0.27.0
+   Compiling windows-sys v0.61.2
+   Compiling zerocopy v0.8.35
+   Compiling getrandom v0.3.4
+   Compiling socket2 v0.6.2
+   Compiling parking_lot_core v0.9.12
+   Compiling minimal-lexical v0.2.1
+   Compiling allocator-api2 v0.2.21
+   Compiling pin-utils v0.1.0
+   Compiling futures-io v0.3.31
+   Compiling yoke v0.8.1
+error: error calling dlltool 'dlltool.exe': program not found
+
+error: could not compile `getrandom` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `parking_lot_core` (lib) due to 1 previous error
+error: could not compile `windows-sys` (lib) due to 1 previous error

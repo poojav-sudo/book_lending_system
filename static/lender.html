@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Library</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <nav class="nav">
+        <div style="font-weight: bold; font-size: 1.25rem;">📚 Library</div>
+        <div id="user-info">
+            <span id="display-username" style="margin-right: 1rem;">User</span>
+            <button id="logout-btn" class="secondary" style="width: auto; padding: 0.4rem 0.8rem;">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="lender-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Welcome, <span id="welcome-name">Lender</span></h2>
+            </div>
+
+            <section style="margin-bottom: 3rem;">
+                <h3>My Borrowed Books</h3>
+                <div id="my-books-list">
+                    <p class="text-light">Loading your books...</p>
+                </div>
+            </section>
+
+            <section>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3>Available Books</h3>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="search-input" placeholder="Search by title, author..."
+                            style="width: 250px;">
+                        <button id="search-btn" style="width: auto;">Search</button>
+                    </div>
+                </div>
+                <div id="available-books-list">
+                    <p class="text-light">Loading books...</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Check auth
+        if (!localStorage.getItem('token')) window.location.href = '/';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Basic UI setup
+            const username = localStorage.getItem('username');
+            document.getElementById('display-username').textContent = username;
+            document.getElementById('welcome-name').textContent = username;
+
+            // Load data
+            loadMyBooks();
+            loadAvailableBooks();
+
+            // Search logic
+            document.getElementById('search-btn').onclick = () => {
+                const query = document.getElementById('search-input').value;
+                loadAvailableBooks(query);
+            };
+        });
+    </script>
+</body>
+
+</html>

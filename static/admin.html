@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Library</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <nav class="nav">
+        <div style="font-weight: bold; font-size: 1.25rem;">📚 Library Admin</div>
+        <div id="user-info">
+            <span id="display-username" style="margin-right: 1rem;">Admin</span>
+            <button id="logout-btn" class="secondary" style="width: auto; padding: 0.4rem 0.8rem;">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>System Overview</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-total-books">0</div>
+                <div class="stat-label">Total Books</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-active-lendings">0</div>
+                <div class="stat-label">Active Lendings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-overdue" style="color: var(--error);">0</div>
+                <div class="stat-label">Overdue Books</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-total-users">0</div>
+                <div class="stat-label">Registered Users</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+            <button id="show-books-mgr" style="width: auto;">Manage Books</button>
+            <button id="show-users-mgr" class="secondary" style="width: auto;">View Users</button>
+            <button id="show-overdue-mgr" class="secondary" style="width: auto; background-color: var(--error);">Overdue
+                & Alerts</button>
+        </div>
+
+        <!-- Book Management Section -->
+        <section id="books-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>Book Inventory</h3>
+                <button id="add-book-btn" style="width: auto;">+ Add New Book</button>
+            </div>
+            <div id="books-table-container">
+                <p>Loading books...</p>
+            </div>
+        </section>
+
+        <!-- Users Section -->
+        <section id="users-section" class="hidden">
+            <h3>Registered Users</h3>
+            <div id="users-table-container">
+                <p>Loading users...</p>
+            </div>
+        </section>
+
+        <!-- Overdue Section -->
+        <section id="overdue-section" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>Active Lendings & Overdue</h3>
+                <button id="notify-all-btn" style="width: auto; background-color: var(--error);">Generate Overdue
+                    Notifications</button>
+            </div>
+            <div id="lendings-table-container">
+                <p>Loading lendings...</p>
+            </div>
+        </section>
+
+        <!-- Add Book Modal (Simulated) -->
+        <div id="book-modal" class="hidden"
+            style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100;">
+            <div style="background: white; padding: 2rem; border-radius: 0.5rem; width: 400px;">
+                <h3 id="modal-title">Add New Book</h3>
+                <form id="book-form">
+                    <input type="hidden" id="book-id">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="book-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Author</label>
+                        <input type="text" id="book-author" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ISBN</label>
+                        <input type="text" id="book-isbn" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Year</label>
+                        <input type="number" id="book-year">
+                    </div>
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <input type="text" id="book-genre">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Copies</label>
+                        <input type="number" id="book-copies" value="1" min="1">
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" style="flex: 1;">Save Book</button>
+                        <button type="button" id="close-modal" class="secondary" style="flex: 1;">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        if (!localStorage.getItem('token') || localStorage.getItem('role') !== 'admin') {
+            window.location.href = '/';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Navigation logic
+            const sections = {
+                books: document.getElementById('books-section'),
+                users: document.getElementById('users-section'),
+                overdue: document.getElementById('overdue-section')
+            };
+
+            const buttons = {
+                books: document.getElementById('show-books-mgr'),
+                users: document.getElementById('show-users-mgr'),
+                overdue: document.getElementById('show-overdue-mgr')
+            };
+
+            function showSection(key) {
+                Object.values(sections).forEach(s => s.classList.add('hidden'));
+                Object.values(buttons).forEach(b => b.classList.add('secondary'));
+
+                sections[key].classList.remove('hidden');
+                buttons[key].classList.remove('secondary');
+            }
+
+            buttons.books.onclick = () => { showSection('books'); loadAdminBooks(); };
+            buttons.users.onclick = () => { showSection('users'); loadAdminUsers(); };
+            buttons.overdue.onclick = () => { showSection('overdue'); loadAdminLendings(); };
+
+            // Modal logic
+            document.getElementById('add-book-btn').onclick = () => {
+                document.getElementById('modal-title').textContent = 'Add New Book';
+                document.getElementById('book-form').reset();
+                document.getElementById('book-id').value = '';
+                document.getElementById('book-modal').style.display = 'flex';
+            };
+
+            document.getElementById('close-modal').onclick = () => {
+                document.getElementById('book-modal').style.display = 'none';
+            };
+
+            // Load initial data
+            loadAdminStats();
+            loadAdminBooks();
+        });
+    </script>
+</body>
+
+</html>
